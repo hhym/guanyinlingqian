@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>观音灵签 · 一百签</title>
+<meta name="description" content="观音灵签一百签的离线查阅与求签页：签诗、诗意、解曰、圣意、白话大意。摇签、掷筊、一日一签。">
+<style>
+:root{
+  --paper:#f5eee1; --paper-2:#efe6d5; --ink:#2a2622; --ink-2:#5f574c;
+  --red:#9c2b23; --red-2:#b8412f; --line:#d8c9ae; --gold:#8a6d3b;
+  --shadow:0 2px 0 rgba(0,0,0,.03), 0 10px 26px rgba(80,60,30,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Songti SC","Noto Serif SC","Source Han Serif SC",STSong,"SimSun",serif;
+  color:var(--ink);
+  background:
+    radial-gradient(1200px 600px at 15% -10%, #fffaf0 0%, rgba(255,250,240,0) 60%),
+    radial-gradient(900px 500px at 110% 10%, #f7efe0 0%, rgba(247,239,224,0) 55%),
+    var(--paper);
+  min-height:100vh;
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:720px;margin:0 auto;padding:22px 18px 64px}
+header.top{display:flex;align-items:center;gap:14px;padding:6px 0 16px;border-bottom:1px solid var(--line)}
+.seal{
+  flex:0 0 auto;width:46px;height:46px;border-radius:6px;background:var(--red);
+  color:#fff2e8;display:grid;place-items:center;font-size:15px;line-height:1.05;
+  letter-spacing:1px;writing-mode:vertical-rl;text-orientation:upright;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.18);
+}
+.titles h1{margin:0;font-size:20px;letter-spacing:2px;font-weight:600}
+.titles p{margin:4px 0 0;font-size:11.5px;color:var(--ink-2);letter-spacing:.3px;line-height:1.6}
+.toolbar{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-2);white-space:nowrap}
+.titles{min-width:0}
+.switch{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+.switch input{accent-color:var(--red)}
+
+nav.tabs{display:flex;gap:6px;margin:18px 0 20px;flex-wrap:wrap}
+nav.tabs button{
+  font:inherit;font-size:14px;letter-spacing:2px;padding:8px 16px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(255,255,255,.5);color:var(--ink-2);cursor:pointer;
+  transition:.18s;
+}
+nav.tabs button:hover{background:#fff}
+nav.tabs button[aria-selected="true"]{background:var(--red);border-color:var(--red);color:#fff6ec}
+.series-bar{display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 18px}
+.series-bar[hidden]{display:none}
+.series-bar button{font:inherit;font-size:12.5px;letter-spacing:1px;padding:6px 12px;border-radius:6px;
+  border:1px solid var(--line);background:rgba(255,255,255,.55);color:var(--ink-2);cursor:pointer;transition:.16s}
+.series-bar button:hover{background:#fff}
+.series-bar button[aria-pressed="true"]{border-color:var(--red);color:var(--red);background:#fff8f1;
+  box-shadow:inset 0 0 0 1px rgba(156,43,35,.22)}
+.series-bar .tag{font-size:11px;color:var(--gold);margin-left:4px}
+.allusion{font-size:13px;color:var(--gold);letter-spacing:1px;margin:2px 0 0}
+.miss{font-size:12px;color:#8a6d3b;background:#fdf6e6;border:1px dashed #d8c9ae;border-radius:6px;padding:8px 11px;margin-top:10px;line-height:1.7}
+.search{margin:6px 0 10px}
+.search input{width:100%;font:inherit;font-size:13.5px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;
+  background:rgba(255,255,255,.7);color:var(--ink);outline:none}
+.search input:focus{border-color:#c9a97a;background:#fff}
+
+section.view{display:none;animation:fade .25s ease}
+section.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.note{font-size:13px;line-height:1.75;color:var(--ink-2);background:rgba(255,255,255,.45);
+  border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:6px;padding:11px 14px;margin:0 0 18px}
+.note b{color:var(--red)}
+
+/* 签筒 */
+.tube-area{display:flex;flex-direction:column;align-items:center;gap:18px;padding:14px 0 6px}
+.tube{position:relative;width:120px;height:150px;filter:drop-shadow(0 8px 14px rgba(80,60,30,.16))}
+.tube .body{position:absolute;inset:26px 8px 0;z-index:1;border-radius:14px 14px 10px 10px;
+  background:linear-gradient(100deg,#8e5a35,#b57c4b 35%,#8a5432 65%,#6f4226);}
+.tube .rim{position:absolute;left:2px;right:2px;top:18px;height:18px;z-index:2;border-radius:10px;
+  background:linear-gradient(#c98f5c,#8d5734);box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.tube .stick{position:absolute;z-index:3;width:7px;border-radius:3px;background:linear-gradient(#f0e0c2,#d7bd92);
+  box-shadow:0 1px 2px rgba(0,0,0,.18);left:50%;bottom:26px;transform-origin:50% 100%}
+.tube .stick.s1{height:86px;margin-left:-16px;transform:rotate(-7deg)}
+.tube .stick.s2{height:96px;margin-left:-4px;transform:rotate(1deg)}
+.tube .stick.s3{height:80px;margin-left:9px;transform:rotate(8deg)}
+.tube.shake{animation:shake .52s}
+@keyframes shake{
+  0%{transform:rotate(0)} 15%{transform:rotate(-7deg) translateY(-3px)}
+  32%{transform:rotate(6deg)} 50%{transform:rotate(-5deg)} 68%{transform:rotate(4deg)}
+  84%{transform:rotate(-2deg)} 100%{transform:rotate(0)}
+}
+.btn{
+  font:inherit;font-size:15px;letter-spacing:3px;padding:12px 30px;border-radius:8px;cursor:pointer;
+  border:1px solid var(--red);background:var(--red);color:#fff6ec;transition:.18s;
+  box-shadow:0 6px 16px rgba(156,43,35,.22);
+}
+.btn:hover{background:var(--red-2)}
+.btn.ghost{background:transparent;color:var(--red);box-shadow:none}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* 签纸 */
+.slip{
+  margin:22px 0 6px;background:linear-gradient(#fffaf0,#fbf2e2);
+  border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);
+  padding:22px 20px;position:relative;overflow:hidden;
+}
+.slip:before{content:"";position:absolute;inset:7px;border:1px solid rgba(156,43,35,.16);border-radius:6px;pointer-events:none}
+.slip-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+.slip-head .no{font-size:15px;letter-spacing:2px;color:var(--gold)}
+.slip-head .grade{font-size:13px;letter-spacing:2px;padding:2px 9px;border-radius:4px;border:1px solid var(--red);color:var(--red)}
+.grade.g-吉{border-color:#7a6a2f;color:#5f5320}
+.grade.g-平{border-color:#8a6d3b;color:#7a5f30}
+.grade.g-凶{border-color:#6b4f4f;color:#5b4242}
+.vertical{
+  margin:18px auto 4px;display:flex;flex-direction:row-reverse;justify-content:center;gap:16px;
+  font-size:19px;font-family:"Kaiti SC",KaiTi,STKaiti,"Noto Serif SC",serif;
+}
+.vertical span{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:5px;line-height:1.55}
+.poem-h{margin:20px auto 6px;text-align:center;font-family:"Kaiti SC",KaiTi,STKaiti,"Noto Serif SC",serif;
+  font-size:18px;line-height:2.15;letter-spacing:2px;color:#332e28}
+.poem-h div{white-space:nowrap}
+.block-title{font-size:12px;letter-spacing:3px;color:var(--gold);margin:20px 0 6px;display:flex;align-items:center;gap:8px}
+.block-title:before{content:"";width:14px;height:1px;background:var(--gold)}
+p.body-text{margin:0;font-size:14.5px;line-height:2;color:#3d372f;text-align:justify}
+table.notes{width:100%;border-collapse:collapse;margin-top:10px;font-size:13.5px}
+table.notes th,table.notes td{border-bottom:1px solid rgba(216,201,174,.8);padding:7px 6px;text-align:left;vertical-align:top}
+table.notes th{color:var(--gold);font-weight:400;letter-spacing:2px;width:5.5em;white-space:nowrap}
+table.notes td{color:#3d372f;line-height:1.7}
+.src{margin-top:16px;font-size:12px;color:var(--ink-2);line-height:1.8;border-top:1px dashed var(--line);padding-top:10px}
+.src a{color:var(--red);text-decoration:none;border-bottom:1px dotted rgba(156,43,35,.4)}
+details.editorial{margin-top:10px;font-size:12.5px;color:var(--ink-2)}
+details.editorial summary{cursor:pointer;color:var(--gold);letter-spacing:1px}
+details.editorial ul{margin:8px 0 0;padding-left:18px;line-height:1.85}
+
+/* 掷筊 */
+.jiao-stage{display:flex;justify-content:center;gap:26px;padding:24px 0 8px}
+.jiao{
+  width:78px;height:52px;border-radius:50%/46%;
+  background:radial-gradient(circle at 35% 30%,#fdf6e7,#e7d3ae 70%,#d3b98d);
+  border:1px solid #cdb28a;box-shadow:0 8px 16px rgba(90,65,35,.16), inset 0 -4px 8px rgba(160,130,85,.25);
+  position:relative;transition:transform .5s cubic-bezier(.3,1.4,.5,1);
+}
+.jiao:after{content:"";position:absolute;inset:26% 22%;border-radius:50%;background:rgba(150,120,80,.16)}
+.jiao.flat{transform:rotateX(0) scaleY(.55) translateY(6px)}
+.jiao.round{transform:rotateX(0) scaleY(1)}
+.jiao-label{text-align:center;font-size:12px;letter-spacing:2px;color:var(--ink-2);margin-top:10px}
+.throw-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0 6px}
+.pill{font-size:12.5px;letter-spacing:1px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink-2)}
+.pill.sheng{border-color:#7a6a2f;color:#5f5320;background:#fbf7e6}
+.pill.xiao{border-color:#a98b4a;color:#7a5f30;background:#fdf9ee}
+.pill.yin{border-color:#6b4f4f;color:#5b4242;background:#f7eeee}
+.verdict{margin-top:16px;text-align:center;font-size:17px;letter-spacing:4px;color:var(--red)}
+
+/* 签谱 */
+.meta{display:grid;grid-template-columns:6.5em 1fr;gap:8px 14px;font-size:13.5px;line-height:1.8;margin:4px 0 18px}
+.meta dt{color:var(--gold);letter-spacing:2px}
+.meta dd{margin:0;color:#3d372f}
+.entry-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.entry-item{display:flex;align-items:center;gap:12px;padding:11px 13px;border:1px solid var(--line);
+  border-radius:8px;background:rgba(255,255,255,.5);cursor:pointer;transition:.16s;text-align:left;font:inherit;color:inherit}
+.entry-item:hover{background:#fff;border-color:#c9b591}
+.entry-item .n{font-size:13px;color:var(--gold);letter-spacing:1px;min-width:4.6em}
+.entry-item .t{font-size:14px;color:#3d372f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.entry-item .g{margin-left:auto;white-space:nowrap;font-size:12px;color:var(--red);border:1px solid rgba(156,43,35,.35);border-radius:4px;padding:1px 6px}
+.sources-list{font-size:12.5px;line-height:1.9;color:var(--ink-2);padding-left:0;list-style:none;margin:8px 0 0}
+.sources-list li{padding:8px 0;border-bottom:1px dashed rgba(216,201,174,.8)}
+.sources-list b{color:#3d372f;font-weight:600}
+.import{margin-top:18px;font-size:13px;color:var(--ink-2)}
+.import input[type=file]{font-size:12px}
+
+footer.foot{margin-top:46px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;line-height:1.9;color:#7b7261}
+footer.foot a{color:var(--red);text-decoration:none}
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  background:rgba(42,38,34,.92);color:#f7efe0;font-size:13px;padding:10px 18px;border-radius:999px;transition:.25s;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:420px){
+  .wrap{padding:16px 14px 56px}
+  .vertical{font-size:17.5px;letter-spacing:4px;min-height:190px}
+  .jiao{width:66px;height:44px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="seal" id="seal">碧霞</div>
+    <div class="titles">
+      <h1 id="siteTitle">红门宫圣母灵签</h1>
+      <p id="siteSub">民间流通本 · 一百签</p>
+    </div>
+    <div class="toolbar">
+      <label class="switch"><input type="checkbox" id="zhToggle"> 原文</label>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-view="qian">求签</button>
+    <button role="tab" aria-selected="false" data-view="jiao">掷筊</button>
+    <button role="tab" aria-selected="false" data-view="daily">今日一签</button>
+    <button role="tab" aria-selected="false" data-view="book">签谱</button>
+  </nav>
+  <div class="series-bar" id="seriesBar" hidden></div>
+
+  <main>
+    <section class="view active" id="view-qian">
+      <p class="note" id="extentNote"></p>
+      <div class="tube-area">
+        <div class="tube" id="tube">
+          <div class="stick s1"></div><div class="stick s2"></div><div class="stick s3"></div>
+          <div class="rim"></div><div class="body"></div>
+        </div>
+        <button class="btn" id="shakeBtn">摇 签</button>
+      </div>
+      <div id="qianResult" aria-live="polite"></div>
+    </section>
+
+    <section class="view" id="view-jiao">
+      <p class="note">掷筊问事：以两片筊杯掷地，<b>一平一凸为圣筊</b>（应允），<b>两平为笑筊</b>（未明），<b>两凸为阴筊</b>（不允）。连掷三次为凭，三圣筊最吉。</p>
+      <div class="jiao-stage">
+        <div>
+          <div class="jiao" id="jiaoA"></div>
+          <div class="jiao-label" id="jiaoALabel">筊一</div>
+        </div>
+        <div>
+          <div class="jiao" id="jiaoB"></div>
+          <div class="jiao-label" id="jiaoBLabel">筊二</div>
+        </div>
+      </div>
+      <div class="throw-row" id="throwRow"></div>
+      <div style="text-align:center;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <button class="btn" id="jiaoBtn">掷 筊</button>
+        <button class="btn ghost hidden" id="jiaoReset">重新请筊</button>
+      </div>
+      <div class="verdict" id="jiaoVerdict"></div>
+    </section>
+
+    <section class="view" id="view-daily">
+      <p class="note">以当日干支为种，一日一签；同一日重复打开得同一签。签由签谱定，事在人为。</p>
+      <div id="dailyResult"></div>
+    </section>
+
+    <section class="view" id="view-book">
+      <dl class="meta" id="seriesMeta"></dl>
+      <h3 style="font-size:14px;letter-spacing:3px;color:var(--gold);font-weight:400;margin:22px 0 4px">已收签条</h3>
+      <div class="search"><input id="bookSearch" type="search" placeholder="搜签号、首句或典故" autocomplete="off"></div>
+      <div class="entry-list" id="entryList"></div>
+      <h3 style="font-size:14px;letter-spacing:3px;color:var(--gold);font-weight:400;margin:26px 0 4px">文献来源</h3>
+      <ul class="sources-list" id="sourceList"></ul>
+      <div class="import">
+        <label>导入自有签谱（JSON，格式见仓库 docs/schema.md）：<br>
+          <input type="file" id="importFile" accept=".json,application/json">
+        </label>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div id="footText"></div>
+    <div style="margin-top:6px">本项目为文献整理与民俗研究用途，不提供占卜服务，亦不代表任何宫观立场。签文由供稿人提供，出处见各签下方；整理数据依 CC BY 4.0 开放。</div>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const BUNDLE = /*__BUNDLE__*/;
+
+(function(){
+  "use strict";
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const LS_IMPORT = "bxlq.imported.v1";
+  const LS_SERIES = "bxlq.series.v1";
+  const LS_DAILY = "bxlq.daily.v1";
+
+  let seriesList = (BUNDLE.series || []).slice();
+  let sources = BUNDLE.sources || {};
+  let current = seriesList[0];
+  let useTraditional = false;
+  let lastEntry = null;
+  let lastDailyEntry = null;
+
+  // 允许从 localStorage 恢复用户导入的签谱
+  try {
+    const saved = JSON.parse(localStorage.getItem(LS_IMPORT) || "[]");
+    saved.forEach(s => { if (s && s.id && !seriesList.some(x => x.id === s.id)) seriesList.push(s); });
+  } catch (e) {}
+  try {
+    const savedId = localStorage.getItem(LS_SERIES);
+    const found = seriesList.find(s => s.id === savedId);
+    if (found) current = found;
+  } catch (e) {}
+
+  function t(obj, field) {
+    if (!obj) return "";
+    if (useTraditional) return obj[field] || obj[field + "_simplified"] || "";
+    return obj[field + "_simplified"] || obj[field] || "";
+  }
+  function gradeClass(g) {
+    if (!g) return "";
+    if (/上|吉/.test(g)) return "g-吉";
+    if (/平/.test(g)) return "g-平";
+    return "g-凶";
+  }
+  function toast(msg) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("on");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("on"), 2000);
+  }
+  function randomPick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+  function hash(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function todayKey() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+
+  /* ---------- 签纸渲染 ---------- */
+  function slipHTML(entry) {
+    if (!entry) return "";
+    const poem = useTraditional ? entry.poem : (entry.poem_simplified || entry.poem);
+    const expl = useTraditional ? entry.explanation : (entry.explanation_simplified || entry.explanation);
+    const meaning = useTraditional ? entry.meaning : (entry.meaning_simplified || entry.meaning);
+    const hexagram = useTraditional ? entry.hexagram : (entry.hexagram_simplified || entry.hexagram);
+    const addendum = useTraditional ? entry.addendum : (entry.addendum_simplified || entry.addendum);
+    const gist = useTraditional ? entry.gist : (entry.gist_simplified || entry.gist);
+    const tip = useTraditional ? entry.tip : (entry.tip_simplified || entry.tip);
+    const hasIntents = Array.isArray(entry.intents) && entry.intents.length > 0;
+    const rows = hasIntents
+      ? (useTraditional ? entry.intents : (entry.intents_simplified || entry.intents))
+      : ((useTraditional ? entry.notes : (entry.notes_simplified || entry.notes)) || []);
+    const tableTitle = hasIntents ? "圣意" : "注曰";
+    const src = sources[entry.source];
+    const noLabel = entry.no_label || ("第" + entry.no + "签");
+    const plainLens = (poem || []).map(l => l.replace(/[。，、；：？！]/g, "").length);
+    const maxLen = plainLens.length ? Math.max.apply(null, plainLens) : 0;
+    const verticalOK = (poem || []).length <= 6 && maxLen <= 8;
+    const poemHTML = verticalOK
+      ? '<div class="vertical">' + (poem || []).map(line => '<span>' + esc(line) + '</span>').join("") + '</div>'
+      : '<div class="poem-h">' + (poem || []).map(line => '<div>' + esc(line) + '</div>').join("") + '</div>';
+    const metaBits = [];
+    if (entry.palace) metaBits.push(esc(entry.palace));
+    if (entry.allusion) metaBits.push("典故：" + esc(entry.allusion));
+
+    return '<article class="slip">' +
+      '<div class="slip-head">' +
+        '<span class="no">' + esc(noLabel) + '</span>' +
+        (entry.grade ? '<span class="grade ' + gradeClass(entry.grade) + '">' + esc(entry.grade) + '</span>' : '') +
+      '</div>' +
+      (metaBits.length ? '<p class="allusion">' + metaBits.join("　·　") + '</p>' : '') +
+      poemHTML +
+      (meaning ? '<div class="block-title">诗意</div><p class="body-text">' + esc(meaning) + '</p>' : '') +
+      (expl ? '<div class="block-title">解曰</div><p class="body-text">' + esc(expl) + '</p>' : '') +
+      (rows.length ?
+        '<div class="block-title">' + tableTitle + '</div>' +
+        '<table class="notes"><tbody>' + rows.map(r =>
+          '<tr><th>' + esc(r.topic) + '</th><td>' + esc(r.reading) + '</td></tr>').join("") +
+        '</tbody></table>' : '') +
+      (hexagram ? '<div class="block-title">此卦</div><p class="body-text">' + esc(hexagram) + '</p>' : '') +
+      (addendum ? '<div class="block-title">又曰</div><p class="body-text">' + esc(addendum) + '</p>' : '') +
+      (gist ? '<div class="block-title">白话大意</div><p class="body-text">' + esc(gist) + '</p>' : '') +
+      (tip ? '<div class="block-title">提醒</div><p class="body-text">' + esc(tip) + '</p>' : '') +
+      (entry.editorial_notes && entry.editorial_notes.length ?
+        '<details class="editorial"><summary>校记（' + entry.editorial_notes.length + '条）</summary><ul>' +
+        entry.editorial_notes.map(n => '<li>' + esc(n) + '</li>').join("") + '</ul></details>' : '') +
+      (entry.title_typo ? '<p class="miss">' + esc(entry.title_typo) + '（据文末签号速查表）</p>' : '') +
+      (entry.missing_fields && entry.missing_fields.length ?
+        '<p class="miss">原书缺「' + esc(entry.missing_fields.join("」「")) + '」项，此处不补写。</p>' : '') +
+      '<div class="src">出处：' + (src
+        ? esc(t(src, "citation")) + (src.url ? ' · <a href="' + esc(src.url) + '" target="_blank" rel="noopener">原文</a>' : '')
+        : esc(entry.source || "未注")) + '</div>' +
+      '</article>';
+  }
+
+  /* ---------- 签谱切换 ---------- */
+  function renderSeriesBar() {
+    const bar = $("#seriesBar");
+    if (seriesList.length < 2) { bar.hidden = true; bar.innerHTML = ""; return; }
+    bar.hidden = false;
+    bar.innerHTML = seriesList.map(function (s) {
+      const ext = s.extent || {};
+      const tag = ext.total_signs ? (ext.total_signs + "签") : "残卷";
+      return '<button data-id="' + esc(s.id) + '" aria-pressed="' + (s.id === current.id) + '">' +
+        esc(t(s, "short") || t(s, "title")) + '<span class="tag">' + tag + '</span></button>';
+    }).join("");
+    $$("#seriesBar button").forEach(function (b) {
+      b.addEventListener("click", function () { selectSeries(b.dataset.id); });
+    });
+  }
+
+  function selectSeries(id) {
+    const found = seriesList.find(function (s) { return s.id === id; });
+    if (!found) return;
+    current = found;
+    lastEntry = null;
+    lastDailyEntry = null;
+    bookQuery = "";
+    $("#bookSearch").value = "";
+    try { localStorage.setItem(LS_SERIES, id); } catch (e) {}
+    $("#qianResult").innerHTML = "";
+    $("#dailyResult").innerHTML = "";
+    renderHeader();
+    renderSeriesBar();
+    renderBook();
+    if ($("#view-daily").classList.contains("active")) renderDaily();
+  }
+
+  /* ---------- 顶部与说明 ---------- */
+  function renderHeader() {
+    $("#siteTitle").textContent = t(current, "title") || "观音灵签";
+    const sealText = t(current, "seal") || "观音";
+    const sealEl = $("#seal");
+    sealEl.textContent = sealText.length > 2 ? sealText.slice(0, 2) : sealText;
+    const ed = t(current, "edition");
+    $("#siteSub").textContent = (t(current, "site") || "泰山红门宫") + (ed ? " · " + ed : "");
+
+    const ext = current.extent || {};
+    const parts = [];
+    if (ext.total_signs) {
+      parts.push("本谱共 " + ext.total_signs + " 签，已收 " + (current.entries || []).length + " 签。");
+    } else {
+      parts.push("<b>残卷</b>：原刻总签数不详，现存著录止于" + (current.entries[0] && current.entries[0].no_label || "") +
+        "，全谱至少 " + (ext.lowest_known_number || "?") + " 签；其余签文未见公开著录，签筒中暂只 " +
+        (current.entries || []).length + " 支签。");
+    }
+    parts.push(ext.total_signs ? "签文依所注来源逐条转录，未作改写。" : "签文依学术著录移录，异文存疑处见「校记」。");
+    $("#extentNote").innerHTML = parts.join("<br>");
+    $("#footText").innerHTML = '签谱：' + esc(t(current, "title")) + '　·　' +
+      (current.holders ? esc(t(current, "holders")) : "") +
+      '　·　<a href="https://github.com/hhym/guanyinlingqian" target="_blank" rel="noopener">GitHub 仓库</a>';
+  }
+
+  /* ---------- 求签 ---------- */
+  function drawOnce() {
+    const entries = current.entries || [];
+    if (!entries.length) { toast("本谱暂无签条"); return; }
+    return randomPick(entries);
+  }
+  $("#shakeBtn").addEventListener("click", function () {
+    const entries = current.entries || [];
+    if (!entries.length) { toast("本谱暂无签条"); return; }
+    const tube = $("#tube");
+    tube.classList.remove("shake");
+    void tube.offsetWidth;
+    tube.classList.add("shake");
+    $("#qianResult").innerHTML = "";
+    this.disabled = true;
+    const btn = this;
+    setTimeout(function () {
+      const entry = drawOnce();
+      lastEntry = entry;
+      const warn = entries.length < 12
+        ? '<p class="note">签筒中仅 ' + entries.length + ' 支签（残卷），此签为第 ' + entry.no + ' 签。</p>'
+        : '';
+      $("#qianResult").innerHTML = warn + slipHTML(entry);
+      btn.disabled = false;
+      btn.textContent = "再摇一签";
+      $("#qianResult").scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 620);
+  });
+
+  /* ---------- 掷筊 ---------- */
+  const jiao = { throws: [], busy: false };
+  function throwOne() {
+    const r = Math.random();
+    if (r < 0.5) return "sheng";
+    if (r < 0.75) return "xiao";
+    return "yin";
+  }
+  const jiaoName = { sheng: "圣筊", xiao: "笑筊", yin: "阴筊" };
+  const jiaoPillClass = { sheng: "sheng", xiao: "xiao", yin: "yin" };
+
+  function paintJiao(kind) {
+    const a = $("#jiaoA"), b = $("#jiaoB");
+    const flatA = kind === "sheng" ? Math.random() < .5 : kind === "xiao";
+    const flatB = kind === "sheng" ? !flatA : kind === "xiao";
+    a.classList.toggle("flat", flatA);
+    b.classList.toggle("flat", flatB);
+    $("#jiaoALabel").textContent = flatA ? "平" : "凸";
+    $("#jiaoBLabel").textContent = flatB ? "平" : "凸";
+  }
+
+  $("#jiaoBtn").addEventListener("click", function () {
+    if (jiao.busy) return;
+    if (jiao.throws.length >= 3) return;
+    jiao.busy = true;
+    const kind = throwOne();
+    paintJiao(kind);
+    const btn = this;
+    btn.disabled = true;
+    setTimeout(function () {
+      jiao.throws.push(kind);
+      renderThrows();
+      jiao.busy = false;
+      btn.disabled = false;
+      if (jiao.throws.length >= 3) finishJiao();
+    }, 520);
+  });
+
+  function renderThrows() {
+    $("#throwRow").innerHTML = jiao.throws.map((k, i) =>
+      '<span class="pill ' + jiaoPillClass[k] + '">第' + (i + 1) + '筊 ' + jiaoName[k] + '</span>').join("");
+  }
+
+  function finishJiao() {
+    const s = jiao.throws.filter(x => x === "sheng").length;
+    const y = jiao.throws.filter(x => x === "yin").length;
+    let text = "";
+    if (s === 3) text = "三圣筊 · 神明应允";
+    else if (s === 2) text = "二圣筊 · 可再请示";
+    else if (s === 1 && y === 0) text = "一圣二笑 · 未置可否";
+    else if (y >= 2) text = "阴筊居多 · 此事不宜";
+    else if (s === 1) text = "一圣一阴一笑 · 吉凶相半";
+    else text = "三笑筊 · 神明未明，宜另择时再问";
+    $("#jiaoVerdict").textContent = text;
+    $("#jiaoBtn").disabled = true;
+    $("#jiaoBtn").textContent = "已掷三筊";
+    $("#jiaoReset").classList.remove("hidden");
+  }
+
+  $("#jiaoReset").addEventListener("click", function () {
+    jiao.throws = [];
+    $("#throwRow").innerHTML = "";
+    $("#jiaoVerdict").textContent = "";
+    $("#jiaoA").className = "jiao";
+    $("#jiaoB").className = "jiao";
+    $("#jiaoALabel").textContent = "筊一";
+    $("#jiaoBLabel").textContent = "筊二";
+    $("#jiaoBtn").disabled = false;
+    $("#jiaoBtn").textContent = "掷 筊";
+    this.classList.add("hidden");
+  });
+
+  /* ---------- 今日一签 ---------- */
+  function renderDaily() {
+    const entries = current.entries || [];
+    if (!entries.length) { $("#dailyResult").innerHTML = '<p class="note">本谱暂无签条。</p>'; return; }
+    const key = todayKey();
+    let store = {};
+    try { store = JSON.parse(localStorage.getItem(LS_DAILY) || "{}"); } catch (e) {}
+    const saveKey = current.id + "@" + key;
+    let entry = null;
+    if (store[saveKey]) entry = entries.find(e => e.no === store[saveKey].no) || null;
+    if (!entry) {
+      entry = entries[hash(saveKey) % entries.length];
+      store[saveKey] = { no: entry.no };
+      try { localStorage.setItem(LS_DAILY, JSON.stringify(store)); } catch (e) {}
+    }
+    $("#dailyResult").innerHTML =
+      '<p class="note">今日：' + key + '　·　签谱：' + esc(t(current, "title")) + '</p>' + slipHTML(entry);
+    lastDailyEntry = entry;
+  }
+
+  /* ---------- 签谱 ---------- */
+  let bookQuery = "";
+
+  function renderBook() {
+    const ext = current.extent || {};
+    const rows = [
+      ["签谱", t(current, "title")],
+      ["主神", t(current, "deity_full") || t(current, "deity")],
+      ["宫观", t(current, "site")],
+      ["版本", t(current, "edition")],
+      ["形制", t(current, "block")],
+      ["藏地", t(current, "holders")],
+      ["签数", ext.total_signs ? String(ext.total_signs) : "不详（至少 " + (ext.lowest_known_number || "?") + " 签）"],
+      ["已收", String((current.entries || []).length) + " 签"]
+    ].filter(r => r[1]);
+    $("#seriesMeta").innerHTML = rows.map(r =>
+      "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>").join("");
+
+    const q = bookQuery.trim();
+    const list = (current.entries || []).filter(function (e) {
+      if (!q) return true;
+      const hay = [String(e.no), e.no_label, (e.poem || []).join(""), e.poem_simplified ? e.poem_simplified.join("") : "",
+        e.allusion, e.grade].join(" ");
+      return hay.indexOf(q) >= 0;
+    });
+    $("#entryList").innerHTML = list.length ? list.map(function (e) {
+      const i = current.entries.indexOf(e);
+      return '<button class="entry-item" data-i="' + i + '">' +
+        '<span class="n">' + esc(e.no_label || ("第" + e.no + "签")) + '</span>' +
+        '<span class="t">' + esc(e.allusion ? (e.allusion + "　" + (e.poem_simplified || e.poem || []).join("")) : (e.poem_simplified || e.poem || []).join("")) + '</span>' +
+        '<span class="g">' + esc(e.grade || "") + '</span>' +
+      '</button>';
+    }).join("") : '<p class="note">没有匹配的签条。</p>';
+
+    $$("#entryList .entry-item").forEach(btn => {
+      btn.addEventListener("click", function () {
+        const entry = current.entries[Number(this.dataset.i)];
+        lastEntry = entry;
+        switchView("qian");
+        $("#qianResult").innerHTML = slipHTML(entry);
+      });
+    });
+
+    const list2 = Object.keys(sources);
+    $("#sourceList").innerHTML = list2.map(k => {
+      const s = sources[k];
+      return '<li><b>' + esc(s.type || "") + '</b>　' + esc(t(s, "citation")) +
+        (s.url ? ' · <a href="' + esc(s.url) + '" target="_blank" rel="noopener">链接</a>' : '') +
+        (s.note ? '<br>' + esc(t(s, "note")) : '') + '</li>';
+    }).join("");
+  }
+
+  $("#bookSearch").addEventListener("input", function () {
+    bookQuery = this.value;
+    renderBook();
+  });
+
+  /* ---------- 导入 ---------- */
+  $("#importFile").addEventListener("change", function (ev) {
+    const f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = function () {
+      try {
+        const data = JSON.parse(String(reader.result));
+        if (!data || !Array.isArray(data.entries) || !data.entries.length) throw new Error("缺少 entries");
+        data.id = data.id || ("import-" + Date.now());
+        seriesList = seriesList.filter(s => s.id !== data.id);
+        seriesList.push(data);
+        const saved = JSON.parse(localStorage.getItem(LS_IMPORT) || "[]").filter(s => s.id !== data.id);
+        saved.push(data);
+        localStorage.setItem(LS_IMPORT, JSON.stringify(saved));
+        current = data;
+        try { localStorage.setItem(LS_SERIES, data.id); } catch (e) {}
+        renderAll();
+        toast("已导入：" + (data.title || data.id) + "（共 " + data.entries.length + " 签）");
+      } catch (err) {
+        toast("导入失败：JSON 格式不符");
+      }
+      ev.target.value = "";
+    };
+    reader.readAsText(f, "utf-8");
+  });
+
+  /* ---------- 切换 ---------- */
+  function switchView(name) {
+    $$("nav.tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === name)));
+    $$("section.view").forEach(s => s.classList.toggle("active", s.id === "view-" + name));
+    if (name === "daily") renderDaily();
+    if (name === "book") renderBook();
+  }
+  $$("nav.tabs button").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
+
+  $("#zhToggle").addEventListener("change", function () {
+    useTraditional = this.checked;
+    renderHeader();
+    renderBook();
+    if (lastEntry && $("#qianResult .slip")) {
+      const entries = current.entries || [];
+      const warn = entries.length < 12
+        ? '<p class="note">签筒中仅 ' + entries.length + ' 支签（残卷），此签为第 ' + lastEntry.no + ' 签。</p>'
+        : '';
+      $("#qianResult").innerHTML = warn + slipHTML(lastEntry);
+    }
+    if ($("#view-daily").classList.contains("active")) renderDaily();
+  });
+
+  function renderAll() {
+    lastEntry = null;
+    renderSeriesBar();
+    renderHeader();
+    renderBook();
+    $("#qianResult").innerHTML = "";
+    $("#dailyResult").innerHTML = "";
+    if ($("#view-daily").classList.contains("active")) renderDaily();
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
