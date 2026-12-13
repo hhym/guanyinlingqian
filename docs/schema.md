@@ -65,6 +65,8 @@
 | `tip` | 「提醒」 |
 | `missing_fields` | 末尾提示「原书缺此项，此处不补写」 |
 | `title_typo` | 末尾讹字说明 |
+| `editorial_notes` | 「校记（N 条）」折叠块，逐条记底本原文与校改依据 |
+| `collation_note` / `intents_note` | 文件级校勘说明，页面「出处」区展示 |
 
 ## 出处
 

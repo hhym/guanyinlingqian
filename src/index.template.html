@@ -431,7 +431,7 @@ const BUNDLE = /*__BUNDLE__*/;
         "，全谱至少 " + (ext.lowest_known_number || "?") + " 签；其余签文未见公开著录，签筒中暂只 " +
         (current.entries || []).length + " 支签。");
     }
-    parts.push(ext.total_signs ? "签文依所注来源逐条转录，未作改写。" : "签文依学术著录移录，异文存疑处见「校记」。");
+    parts.push("签文依所注来源转录；异文校改逐条写在签下「校记」，未改字处不另说明。");
     $("#extentNote").innerHTML = parts.join("<br>");
     $("#footText").innerHTML = '签谱：' + esc(t(current, "title")) + '　·　' +
       (current.holders ? esc(t(current, "holders")) : "") +
