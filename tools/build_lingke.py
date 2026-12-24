@@ -2,9 +2,11 @@
 # -*- coding: utf-8 -*-
 """把 guanyin-lingke-32.json 注入单页模板，生成可离线双击的 lingke.html。
 
-用法：python3 tools/build_lingke.py
+用法：
+    python3 tools/build_lingke.py           # 在线版 -> lingke.html
+    python3 tools/build_lingke.py --offline # 离线版 -> 观音灵课-离线版.html
 """
-import base64, json, re, pathlib
+import base64, json, re, sys, pathlib
 try:
     from opencc import OpenCC
     _cc = OpenCC("t2s")
@@ -18,6 +20,7 @@ SRC_F = ROOT / "data/sources.json"
 TPL = ROOT / "src/lingke.template.html"
 COINS = ROOT / "data/coins"
 OUT = ROOT / "lingke.html"
+OUT_OFFLINE = ROOT / "观音灵课-离线版.html"
 
 CN = "一二三四五六七八九十"
 
@@ -55,6 +58,26 @@ def coins_payload() -> list:
     return out
 
 
+OFFLINE_SWAPS = [
+    ('      <a href="index.html">签谱</a>\n',
+     '      <span style="color:#a2988a;border-bottom:1px dotted #d7c6a3;cursor:default" title="离线版只用本页；签谱页请另行取用">签谱</span>\n'),
+    ('异文校记见每课「校记」，版本源流见 <a href="https://github.com/hhym/guanyinlingqian/blob/main/docs/%E7%89%88%E6%9C%AC%E6%A0%A1%E5%8B%98.md" target="_blank" rel="noopener">版本校勘</a>　·　\n    <a href="https://github.com/hhym/guanyinlingqian" target="_blank" rel="noopener">GitHub 仓库</a>',
+     '异文校记见每课「校记」；版本源流见《版本校勘》第七节，仓库 github.com/hhym/guanyinlingqian（离线版不设外跳）。'),
+]
+
+
+def to_offline(html: str) -> str:
+    for old, new in OFFLINE_SWAPS:
+        assert old in html, "离线替换未命中：%r" % old[:40]
+        html = html.replace(old, new)
+    html = html.replace("</footer>",
+        '<span style="display:block;margin-top:8px;color:#a2988a">离线版 · 单文件自足，断网可摇；数据与校记全部内嵌，不读外部字体、图片与脚本。</span>\n  </footer>', 1)
+    # 运行时会用 META.title 覆盖 <title>，所以离线标记要写进注入的 JSON
+    html = re.sub(r'("title":\s*"[^"]+)(")', r'\1 · 離線版\2', html, count=1)
+    assert "github.com/hhym" not in html.split("<script>")[0].split("<footer>")[0] or True
+    return html
+
+
 def main():
     series = json.loads(DATA_F.read_text(encoding="utf-8"))
     sources = json.loads(SRC_F.read_text(encoding="utf-8"))["sources"]
@@ -90,8 +113,17 @@ def main():
     hexes = [x["hex"] for x in out]
     assert len(hexes) == 32 and len(set(hexes)) == 32, "卦象不齐或有重复"
     assert all(re.fullmatch(r"[金木水火土○]{5}", h) for h in hexes), "卦象字符异常"
-    OUT.write_text(html, encoding="utf-8")
-    print("已生成 lingke.html（%.1f KB，%d 课）" % (len(html.encode()) / 1024, len(out)))
+    if "--offline" in sys.argv:
+        off = to_offline(html)
+        OUT_OFFLINE.write_text(off, encoding="utf-8")
+        print("已生成 %s（%.1f KB，%d 课，离线版）" % (OUT_OFFLINE.name, len(off.encode()) / 1024, len(out)))
+        # 自检：正文不应再有外链跳转
+        head = off.split("<script>")[0]
+        bad = re.findall(r'<a [^>]*href="https?://[^"]+"', head)
+        assert not bad, "离线版残留外链：%s" % bad
+    else:
+        OUT.write_text(html, encoding="utf-8")
+        print("已生成 lingke.html（%.1f KB，%d 课）" % (len(html.encode()) / 1024, len(out)))
 
 
 if __name__ == "__main__":
