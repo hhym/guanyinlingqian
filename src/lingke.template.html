@@ -97,44 +97,32 @@ header p span.w{display:inline-block}
 }
 .face{
   position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;overflow:hidden;
-  background:
-    radial-gradient(circle at 30% 26%, #f0d5a6 0%, var(--bronze-1) 26%, var(--bronze-2) 52%, var(--bronze-3) 78%, var(--bronze-4) 100%);
-  box-shadow:
-    inset 0 0 0 1px rgba(255,246,225,.45),
-    inset 0 -3px 8px rgba(70,44,14,.35),
-    0 5px 12px rgba(60,38,12,.28);
+  background:transparent;
 }
-.face::before{ /* 方孔 */
-  content:"";position:absolute;left:50%;top:50%;width:26%;height:26%;transform:translate(-50%,-50%);
-  background:linear-gradient(180deg,#efe6d5,#e3d7c0);border-radius:2px;
-  box-shadow:inset 0 0 0 1px rgba(90,64,28,.55), 0 0 0 1px rgba(255,248,232,.35);
-}
-.face.back{
-  transform:rotateY(180deg);
-  background:radial-gradient(circle at 40% 32%, #e0bd85 0%, #c79d60 38%, #a97e47 70%, #8a6132 100%);
-}
-.face.back::before{ /* 背方孔：深膛 */
-  background:#6f5029;
-  box-shadow:inset 0 1px 3px rgba(0,0,0,.6), 0 0 0 1px rgba(255,246,226,.42);
-}
-.face.back::after{ /* 背月纹 */
-  content:"";position:absolute;left:50%;top:8%;width:19%;height:19%;transform:translateX(-50%);
-  border-radius:50%;box-shadow:inset -3px 0 2px -1px rgba(255,248,232,.6);
-}
-.ch{position:absolute;font-size:clamp(8.5px,2.7vw,11px);color:#432d10;letter-spacing:0;font-weight:600;text-shadow:0 1px 0 rgba(255,240,210,.5)}
-.ch.t{top:8%;left:50%;transform:translateX(-50%)}
-.ch.b{bottom:8%;left:50%;transform:translateX(-50%)}
-.ch.r{right:9%;top:50%;transform:translateY(-50%)}
-.ch.l{left:9%;top:50%;transform:translateY(-50%)}
+.face img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;
+  filter:drop-shadow(0 4px 7px rgba(52,32,10,.34))}
+.face.back{transform:rotateY(180deg)}
 .slip{ /* 红纸签，写字 */
-  position:absolute;left:50%;top:50%;width:41%;height:41%;transform:translate(-50%,-50%);
+  position:absolute;left:50%;top:50%;width:30%;height:30%;transform:translate(-50%,-50%);
   background:linear-gradient(160deg,#c33a2c,#9c2b23);border-radius:2px;
-  display:grid;place-items:center;color:#fff6e8;font-size:clamp(13px,4.2vw,18px);
+  display:grid;place-items:center;color:#fff6e8;font-size:clamp(10px,3.1vw,13.5px);
   box-shadow:0 1px 3px rgba(60,20,10,.35), inset 0 0 0 1px rgba(255,235,210,.25);
   z-index:2;
 }
 .slip span{transform:translateY(-1px)}
 
+.skins{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:2px 0 14px}
+.skins .lab{font-size:11.5px;letter-spacing:2px;color:var(--gold);margin-right:2px}
+.skins button{
+  display:flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line);background:rgba(255,255,255,.6);color:var(--ink-2);
+  font:inherit;font-size:12px;letter-spacing:1px;transition:.16s;
+}
+.skins button img{width:22px;height:22px;border-radius:50%;display:block}
+.skins button:hover{background:#fff;border-color:#c9b28c}
+.skins button[aria-pressed="true"]{border-color:var(--red);color:var(--red);background:#fff;box-shadow:0 2px 8px rgba(156,43,35,.12)}
+.coinname{margin:-2px 0 18px;text-align:center;font-size:11.5px;letter-spacing:1px;color:#948871}
+.coinname b{color:var(--ink-2);font-weight:600}
 .shaker{display:flex;align-items:center;justify-content:center;gap:12px;margin:20px 0 8px}
 .btn{
   font:inherit;font-size:15px;letter-spacing:4px;padding:11px 30px;border-radius:999px;cursor:pointer;
@@ -250,7 +238,7 @@ footer a{color:var(--red);text-decoration:none;border-bottom:1px dotted var(--re
       <li>两手高举，连摇数摇，令其次序散乱，顺手掷于桌上，<b>自左至右</b>看五钱。</li>
     </ol>
     <p class="note">取序：遇钱重叠，<b>以下为左、上为右</b>；垂直并排而未看清落定先后，则<b>以上为左、下为右</b>。书出五行字者为<b>字</b>（正面，实圈），作「○」者为<b>幕</b>（背面，空圈）。</p>
-    <p class="note">钱制：古用铜钱五文，正面一字、背皆无字；今以硬币贴红纸代之，凡能辨正反者皆可。偈颂依底本原文，不作简改。</p>
+    <p class="note">钱制：古用铜钱五文，正面一字、背皆无字；今以硬币贴红纸代之，凡能辨正反者皆可。页内钱样列秦半两、汉五铢、开元通宝、宋元通宝、永乐通宝五式，只换钱貌，不移其位。偈颂依底本原文，不作简改。</p>
   </details>
 
   <nav class="tabs" role="tablist">
@@ -261,6 +249,7 @@ footer a{color:var(--red);text-decoration:none;border-bottom:1px dotted var(--re
 
   <!-- ===== 视图：摇课 ===== -->
   <section class="view" id="view-qian">
+    <div class="skins" id="skins" role="group" aria-label="钱样"></div>
     <div class="tray">
       <div class="coins" id="coins"></div>
     </div>
@@ -268,6 +257,7 @@ footer a{color:var(--red);text-decoration:none;border-bottom:1px dotted var(--re
       <button class="btn" id="shakeBtn">搖 課</button>
     </div>
     <p class="hint">五钱各写金、木、水、火、土，自左至右成五位；<br>实圈为字（正面红签），空圈为幕（素背）。</p>
+    <p class="coinname" id="coinName"></p>
     <div class="result" id="result" hidden></div>
   </section>
 
@@ -308,6 +298,22 @@ const t = (o,k)=> S.zh ? o[k] : (o[k+"S"] || o[k]);
 function esc(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
 /* ================= 五钱 ================= */
+const SKINS = __COINS__;
+const SKIN = { cur: null };
+
+function skinById(id){ return SKINS.find(x=> x.id===id) || SKINS[0]; }
+
+function buildSkins(){
+  const box = $("#skins");
+  box.innerHTML = '<span class="lab">錢樣</span>' + SKINS.map(x=>
+    '<button type="button" data-skin="'+x.id+'" aria-pressed="false">'+
+      '<img src="'+x.front+'" alt=""><span>'+esc(x.name)+'</span></button>').join("");
+  box.addEventListener("click", ev=>{
+    const b = ev.target.closest("button[data-skin]"); if(!b) return;
+    applySkin(b.dataset.skin, true);
+  });
+}
+
 function buildCoins(){
   const box = $("#coins"); box.innerHTML = "";
   EL.forEach((ch,i)=>{
@@ -315,15 +321,20 @@ function buildCoins(){
     d.className = "coin"; d.dataset.i = i;
     d.innerHTML =
       '<div class="coin-inner">'+
-        '<div class="face front">'+
-          '<span class="ch t">開</span><span class="ch b">元</span>'+
-          '<span class="ch r">通</span><span class="ch l">寶</span>'+
-          '<span class="slip"><span>'+ch+'</span></span>'+
-        '</div>'+
-        '<div class="face back"></div>'+
+        '<div class="face front"><img class="fi" alt=""><span class="slip"><span>'+ch+'</span></span></div>'+
+        '<div class="face back"><img class="bi" alt=""></div>'+
       '</div>';
     box.appendChild(d);
   });
+}
+
+function applySkin(id, save){
+  const sk = skinById(id); SKIN.cur = sk.id;
+  $$("#coins .fi").forEach(im=> im.src = sk.front);
+  $$("#coins .bi").forEach(im=> im.src = sk.back);
+  $$("#skins button").forEach(b=> b.setAttribute("aria-pressed", String(b.dataset.skin===sk.id)));
+  $("#coinName").innerHTML = "钱样 · <b>"+esc(sk.name)+"</b>　"+esc(sk.note);
+  if (save) { try { localStorage.setItem("lingke.skin", sk.id); } catch(e){} }
 }
 
 /* ================= 掷课 ================= */
@@ -470,7 +481,11 @@ $("#zhToggle").addEventListener("change", e=>{
 });
 
 /* ================= 启动 ================= */
+buildSkins();
+let savedSkin = null;
+try { savedSkin = localStorage.getItem("lingke.skin"); } catch(e){}
 buildCoins();
+applySkin(savedSkin || "kaiyuan", false);
 renderBook("");
 document.title = META.title;
 </script>
