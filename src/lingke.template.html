@@ -111,14 +111,15 @@ header p span.w{display:inline-block}
 }
 .slip span{transform:translateY(-1px)}
 
-.skins{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:2px 0 14px}
+.skins{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;margin:2px 0 14px}
 .skins .lab{font-size:11.5px;letter-spacing:2px;color:var(--gold);margin-right:2px}
 .skins button{
-  display:flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border-radius:999px;cursor:pointer;
+  display:flex;align-items:center;gap:5px;padding:3px 9px 3px 4px;border-radius:999px;cursor:pointer;
   border:1px solid var(--line);background:rgba(255,255,255,.6);color:var(--ink-2);
-  font:inherit;font-size:12px;letter-spacing:1px;transition:.16s;
+  font:inherit;font-size:11.5px;letter-spacing:.5px;transition:.16s;white-space:nowrap;
 }
-.skins button img{width:22px;height:22px;border-radius:50%;display:block}
+.skins button img{height:20px;width:auto;border-radius:50%;display:block}
+.skins button img.strip{border-radius:3px}
 .skins button:hover{background:#fff;border-color:#c9b28c}
 .skins button[aria-pressed="true"]{border-color:var(--red);color:var(--red);background:#fff;box-shadow:0 2px 8px rgba(156,43,35,.12)}
 .coinname{margin:-2px 0 18px;text-align:center;font-size:11.5px;letter-spacing:1px;color:#948871}
@@ -307,7 +308,7 @@ function buildSkins(){
   const box = $("#skins");
   box.innerHTML = '<span class="lab">錢樣</span>' + SKINS.map(x=>
     '<button type="button" data-skin="'+x.id+'" aria-pressed="false">'+
-      '<img src="'+x.front+'" alt=""><span>'+esc(x.name)+'</span></button>').join("");
+      '<img class="'+(x.thumb?"strip":"")+'" src="'+(x.thumb || x.front)+'" alt=""><span>'+esc(x.name)+'</span></button>').join("");
   box.addEventListener("click", ev=>{
     const b = ev.target.closest("button[data-skin]"); if(!b) return;
     applySkin(b.dataset.skin, true);
@@ -330,8 +331,13 @@ function buildCoins(){
 
 function applySkin(id, save){
   const sk = skinById(id); SKIN.cur = sk.id;
-  $$("#coins .fi").forEach(im=> im.src = sk.front);
-  $$("#coins .bi").forEach(im=> im.src = sk.back);
+  // 整组式（大五帝钱）按位取五种，单式则五枚同貌
+  const at = i => sk.mix ? skinById(sk.mix[i]) : sk;
+  $$("#coins .coin").forEach((c,i)=>{
+    const one = at(i);
+    c.querySelector(".fi").src = one.front;
+    c.querySelector(".bi").src = one.back;
+  });
   $$("#skins button").forEach(b=> b.setAttribute("aria-pressed", String(b.dataset.skin===sk.id)));
   $("#coinName").innerHTML = "钱样 · <b>"+esc(sk.name)+"</b>　"+esc(sk.note);
   if (save) { try { localStorage.setItem("lingke.skin", sk.id); } catch(e){} }

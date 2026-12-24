@@ -42,6 +42,10 @@ SKIN_META = [
     ("yongle",   "永樂通寶", "明永樂六年鑄，楷書，行於海外", "永乐通宝", "明永乐六年铸，楷书，行于海外"),
 ]
 
+# 大五帝錢：秦漢唐宋明五朝各一，自左至右配金木水火土五位
+DAWUDI = ("dawudi", "大五帝錢", "秦漢唐宋明五朝各一，自左至右",
+          "大五帝钱", "秦汉唐宋明五朝各一，自左至右",
+          ["banliang", "wuzhu", "kaiyuan", "songyuan", "yongle"])
 
 def data_uri(path: pathlib.Path) -> str:
     return "data:image/webp;base64," + base64.b64encode(path.read_bytes()).decode()
@@ -55,7 +59,33 @@ def coins_payload() -> list:
         out.append({"id": sid, "name": name, "note": note,
                     "nameS": name_s, "noteS": note_s,
                     "front": data_uri(f), "back": data_uri(b)})
+    # 整组式：不重复内联图片，只引用上面五式的 id
+    tid, name, note, name_s, note_s, mix = DAWUDI
+    out.insert(0, {"id": tid, "name": name, "note": note,
+                   "nameS": name_s, "noteS": note_s,
+                   "thumb": strip_uri(), "mix": mix})
     return out
+
+
+
+def strip_uri() -> str:
+    """大五帝钱：三枚小钱错叠成“一串钱”，做钱样条缩略图；无 PIL 时退回半两正面。"""
+    try:
+        from PIL import Image
+        import io
+        w = 26
+        pick = ["banliang", "kaiyuan", "yongle"]
+        ims = [Image.open(COINS / (i + ".webp")).convert("RGBA").resize((w, w), Image.LANCZOS)
+               for i in pick]
+        step = w + 3
+        canvas = Image.new("RGBA", (step * (len(ims) - 1) + w, w), (0, 0, 0, 0))
+        for k, im in enumerate(ims):
+            canvas.alpha_composite(im, (k * step, 0))
+        buf = io.BytesIO()
+        canvas.save(buf, "WEBP", quality=90, method=6)
+        return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
+    except Exception:
+        return data_uri(COINS / "banliang.webp")
 
 
 OFFLINE_SWAPS = [
@@ -108,7 +138,7 @@ def main():
             .replace("__COINS__", json.dumps(coins, ensure_ascii=False, separators=(",", ":")))
             .replace("__META__", json.dumps(meta, ensure_ascii=False)))
     assert "__DATA__" not in html and "__META__" not in html and "__COINS__" not in html
-    assert len(coins) == 5, "钱样须五种"
+    assert len(coins) == 6, "钱样须六种（五式 + 大五帝钱整组）"
     # 自检：32 课卦象齐全、无重复
     hexes = [x["hex"] for x in out]
     assert len(hexes) == 32 and len(set(hexes)) == 32, "卦象不齐或有重复"
