@@ -5,6 +5,12 @@
 用法：python3 tools/build_lingke.py
 """
 import json, re, pathlib
+try:
+    from opencc import OpenCC
+    _cc = OpenCC("t2s")
+    def t2s(x): return _cc.convert(x)
+except Exception:
+    def t2s(x): return x
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA_F = ROOT / "data/series/guanyin-lingke-32.json"
@@ -35,15 +41,15 @@ def main():
             "label": "第%s課" % cn_num(e["no"]),
             "labelS": "第%s课" % cn_num(e["no"]),
             "name": e["allusion"],
-            "nameS": e["allusion_simplified"] if "allusion_simplified" in e else e["allusion"],
+            "nameS": e.get("allusion_simplified") or t2s(e["allusion"]),
             "grade": e["grade"],
             "hex": e["hexagram"],
             "poem": e["poem"],
-            "poemS": e["poem_simplified"],
+            "poemS": e.get("poem_simplified") or [t2s(l) for l in e["poem"]],
             "judge": e["meaning"],
-            "judgeS": e["meaning_simplified"],
+            "judgeS": e.get("meaning_simplified") or t2s(e["meaning"]),
             "notes": e.get("editorial_notes") or [],
-            "notesS": e.get("editorial_notes_simplified") or [],
+            "notesS": e.get("editorial_notes_simplified") or [t2s(n) for n in (e.get("editorial_notes") or [])],
             "srcText": src.get("citation", e.get("source", "")),
         })
     meta = {"title": "觀音靈課 · 五錢擲卦（三十二感應課）", "count": len(out)}
