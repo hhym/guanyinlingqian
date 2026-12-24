@@ -18,6 +18,15 @@
 
 每签展示：签号与等第（上／中／下签）、宫位、典故、竖排签诗、诗意、解曰、圣意（14 项分断）、白话大意、提醒、出处。
 
+## 两页
+
+| 页面 | 内容 | 生成 |
+|---|---|---|
+| `index.html` | 签谱页：一百签／三十二卦同站切换，摇签＋掷筊 | `python3 tools/build.py` |
+| `lingke.html` | **灵课专页**：只办五钱掷卦一事——铜盘上五枚开元通宝摇课，落定成卦，查三十二感应课 | `python3 tools/build_lingke.py` |
+
+`lingke.html` 自成一体：页头印章「靈課」，可折叠的占前仪轨（净手三拜、香烟右绕三匝、称圣号百八声、抖手自左至右撒落），五枚钱自左至右固定为**金、木、水、火、土**五位——正面（红纸签写字）为「字」记实圈，背面（素背月纹）为「幕」记空圈，五字相连即课象。另有「一日一课」（按日期哈希定课，同日同课）、「课谱」（32 课检索、点行回看）。
+
 ## 使用
 
 ```bash
@@ -25,13 +34,14 @@ open index.html          # macOS
 xdg-open index.html      # Linux
 ```
 
-改完数据重新生成单文件网页：
+改完数据重新生成单文件网页（两页各自独立，互不依赖）：
 
 ```bash
-python3 tools/build.py
+python3 tools/build.py        # -> index.html
+python3 tools/build_lingke.py # -> lingke.html
 ```
 
-在线版：<https://hhym.github.io/guanyinlingqian/>
+在线版：<https://hhym.github.io/guanyinlingqian/> ／ 灵课专页：<https://hhym.github.io/guanyinlingqian/lingke.html>
 
 ## 数据
 
