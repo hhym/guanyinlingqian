@@ -40,7 +40,7 @@ python3 tools/build.py
 | 文件 | 谱 | 数目 | 底本 |
 |---|---|---|---|
 | `data/series/guanyin-liutong-100.json` | 观音灵签流通本 | 100 签 | 用户供稿 Word 文稿＋艋舺龙山寺版签纸校勘 |
-| `data/series/guanyin-lingke-32.json` | 观音灵课（三十二感应课） | 32 卦 | 学佛网排印本，1932 年石印本校前十一卦 |
+| `data/series/guanyin-lingke-32.json` | 观音灵课（三十二感应课） | 32 卦 | 灵岩山寺藏 1946 年手录本（妙法电子书坊 2012 年排印）；1932 年石印本校前十一卦，学佛网排印本对照 |
 
 一百签字段：
 
