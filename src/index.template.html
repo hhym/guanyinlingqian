@@ -193,9 +193,9 @@ footer.foot a{color:var(--red);text-decoration:none}
   </header>
 
   <nav class="tabs" role="tablist">
-    <button role="tab" aria-selected="true" data-view="qian">求签</button>
+    <button role="tab" aria-selected="true" data-view="qian" id="tabQian">求签</button>
     <button role="tab" aria-selected="false" data-view="jiao">掷筊</button>
-    <button role="tab" aria-selected="false" data-view="daily">今日一签</button>
+    <button role="tab" aria-selected="false" data-view="daily" id="tabDaily">今日一签</button>
     <button role="tab" aria-selected="false" data-view="book">签谱</button>
   </nav>
   <div class="series-bar" id="seriesBar" hidden></div>
@@ -234,13 +234,13 @@ footer.foot a{color:var(--red);text-decoration:none}
     </section>
 
     <section class="view" id="view-daily">
-      <p class="note">以当日干支为种，一日一签；同一日重复打开得同一签。签由签谱定，事在人为。</p>
+      <p class="note" id="dailyNote">以当日干支为种，一日一签；同一日重复打开得同一签。签由签谱定，事在人为。</p>
       <div id="dailyResult"></div>
     </section>
 
     <section class="view" id="view-book">
       <dl class="meta" id="seriesMeta"></dl>
-      <h3 style="font-size:14px;letter-spacing:3px;color:var(--gold);font-weight:400;margin:22px 0 4px">已收签条</h3>
+      <h3 id="bookListTitle" style="font-size:14px;letter-spacing:3px;color:var(--gold);font-weight:400;margin:22px 0 4px">已收签条</h3>
       <div class="search"><input id="bookSearch" type="search" placeholder="搜签号、首句或典故" autocomplete="off"></div>
       <div class="entry-list" id="entryList"></div>
       <h3 style="font-size:14px;letter-spacing:3px;color:var(--gold);font-weight:400;margin:26px 0 4px">文献来源</h3>
@@ -346,9 +346,13 @@ const BUNDLE = /*__BUNDLE__*/;
     const poemHTML = verticalOK
       ? '<div class="vertical">' + (poem || []).map(line => '<span>' + esc(line) + '</span>').join("") + '</div>'
       : '<div class="poem-h">' + (poem || []).map(line => '<div>' + esc(line) + '</div>').join("") + '</div>';
+    const LB = (useTraditional ? (current.labels || {}) : (current.labels_simplified || current.labels || {}));
+    const ap = LB.allusion_prefix != null ? LB.allusion_prefix : "典故：";
+    const lbMeaning = LB.meaning || "诗意";
+    const lbHexagram = LB.hexagram || "此卦";
     const metaBits = [];
     if (entry.palace) metaBits.push(esc(entry.palace));
-    if (entry.allusion) metaBits.push("典故：" + esc(entry.allusion));
+    if (entry.allusion) metaBits.push(ap + esc(entry.allusion));
 
     return '<article class="slip">' +
       '<div class="slip-head">' +
@@ -357,14 +361,14 @@ const BUNDLE = /*__BUNDLE__*/;
       '</div>' +
       (metaBits.length ? '<p class="allusion">' + metaBits.join("　·　") + '</p>' : '') +
       poemHTML +
-      (meaning ? '<div class="block-title">诗意</div><p class="body-text">' + esc(meaning) + '</p>' : '') +
+      (meaning ? '<div class="block-title">' + lbMeaning + '</div><p class="body-text">' + esc(meaning) + '</p>' : '') +
       (expl ? '<div class="block-title">解曰</div><p class="body-text">' + esc(expl) + '</p>' : '') +
       (rows.length ?
         '<div class="block-title">' + tableTitle + '</div>' +
         '<table class="notes"><tbody>' + rows.map(r =>
           '<tr><th>' + esc(r.topic) + '</th><td>' + esc(r.reading) + '</td></tr>').join("") +
         '</tbody></table>' : '') +
-      (hexagram ? '<div class="block-title">此卦</div><p class="body-text">' + esc(hexagram) + '</p>' : '') +
+      (hexagram ? '<div class="block-title">' + lbHexagram + '</div><p class="body-text">' + esc(hexagram) + '</p>' : '') +
       (addendum ? '<div class="block-title">又曰</div><p class="body-text">' + esc(addendum) + '</p>' : '') +
       (gist ? '<div class="block-title">白话大意</div><p class="body-text">' + esc(gist) + '</p>' : '') +
       (tip ? '<div class="block-title">提醒</div><p class="body-text">' + esc(tip) + '</p>' : '') +
@@ -387,7 +391,7 @@ const BUNDLE = /*__BUNDLE__*/;
     bar.hidden = false;
     bar.innerHTML = seriesList.map(function (s) {
       const ext = s.extent || {};
-      const tag = ext.total_signs ? (ext.total_signs + "签") : "残卷";
+      const tag = ext.total_signs ? (ext.total_signs + unit()) : "残卷";
       return '<button data-id="' + esc(s.id) + '" aria-pressed="' + (s.id === current.id) + '">' +
         esc(t(s, "short") || t(s, "title")) + '<span class="tag">' + tag + '</span></button>';
     }).join("");
@@ -413,8 +417,13 @@ const BUNDLE = /*__BUNDLE__*/;
     if ($("#view-daily").classList.contains("active")) renderDaily();
   }
 
+  function unit() {
+    return t(current, "unit") || "签";
+  }
+
   /* ---------- 顶部与说明 ---------- */
   function renderHeader() {
+    const u = unit();
     $("#siteTitle").textContent = t(current, "title") || "观音灵签";
     const sealText = t(current, "seal") || "观音";
     const sealEl = $("#seal");
@@ -425,13 +434,20 @@ const BUNDLE = /*__BUNDLE__*/;
     const ext = current.extent || {};
     const parts = [];
     if (ext.total_signs) {
-      parts.push("本谱共 " + ext.total_signs + " 签，已收 " + (current.entries || []).length + " 签。");
+      parts.push("本谱共 " + ext.total_signs + " " + unit() + "，已收 " + (current.entries || []).length + " " + unit() + "。");
     } else {
       parts.push("<b>残卷</b>：原刻总签数不详，现存著录止于" + (current.entries[0] && current.entries[0].no_label || "") +
         "，全谱至少 " + (ext.lowest_known_number || "?") + " 签；其余签文未见公开著录，签筒中暂只 " +
         (current.entries || []).length + " 支签。");
     }
     parts.push("签文依所注来源转录；异文校改逐条写在签下「校记」，未改字处不另说明。");
+    $("#shakeBtn").textContent = "摇 " + u;
+    $("#tabQian").textContent = "求" + u;
+    $("#tabDaily").textContent = "今日一" + u;
+    document.title = (t(current, "title") || "观音灵签") + (ext.total_signs ? " · " + ext.total_signs + u : "");
+    $("#bookListTitle").textContent = "已收" + u + "条";
+    $("#bookSearch").placeholder = "搜" + u + "号、首句或" + (u === "卦" ? "卦名" : "典故");
+    $("#dailyNote").innerHTML = "以当日干支为种，一日一" + u + "；同一日重复打开得同一" + u + "。" + u + "由签谱定，事在人为。";
     $("#extentNote").innerHTML = parts.join("<br>");
     $("#footText").innerHTML = '签谱：' + esc(t(current, "title")) + '　·　' +
       (current.holders ? esc(t(current, "holders")) : "") +
@@ -462,7 +478,7 @@ const BUNDLE = /*__BUNDLE__*/;
         : '';
       $("#qianResult").innerHTML = warn + slipHTML(entry);
       btn.disabled = false;
-      btn.textContent = "再摇一签";
+      btn.textContent = "再摇一" + unit();
       $("#qianResult").scrollIntoView({ behavior: "smooth", block: "start" });
     }, 620);
   });
@@ -563,6 +579,7 @@ const BUNDLE = /*__BUNDLE__*/;
   let bookQuery = "";
 
   function renderBook() {
+    const u = unit();
     const ext = current.extent || {};
     const rows = [
       ["签谱", t(current, "title")],
@@ -571,8 +588,8 @@ const BUNDLE = /*__BUNDLE__*/;
       ["版本", t(current, "edition")],
       ["形制", t(current, "block")],
       ["藏地", t(current, "holders")],
-      ["签数", ext.total_signs ? String(ext.total_signs) : "不详（至少 " + (ext.lowest_known_number || "?") + " 签）"],
-      ["已收", String((current.entries || []).length) + " 签"]
+      [u + "数", ext.total_signs ? String(ext.total_signs) : "不详（至少 " + (ext.lowest_known_number || "?") + " 签）"],
+      ["已收", String((current.entries || []).length) + " " + unit()]
     ].filter(r => r[1]);
     $("#seriesMeta").innerHTML = rows.map(r =>
       "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>").join("");

@@ -32,6 +32,8 @@
 | `seal` | 左上角印章文字，取前两字 |
 | `extent.total_signs` | 全谱签数 |
 | `extent.note` | 残卷或缺项说明 |
+| `unit` / `unit_simplified` | 计量单位，`签`（缺省）或 `卦`；影响按钮、计数、检索框文案 |
+| `labels` / `labels_simplified` | 字段名改写，可含 `allusion_prefix`（缺省「典故：」，置空则直出）、`meaning`（缺省「诗意」）、`hexagram`（缺省「此卦」） |
 
 ## 签条
 
@@ -56,9 +58,10 @@
 
 | 字段 | 渲染位置 |
 |---|---|
-| `allusion` / `palace` | 题名下方一行 |
+| `allusion` / `palace` | 题名下方一行；`allusion` 前默认冠「典故：」，可由 `labels.allusion_prefix` 置空（灵课一谱即用卦名） |
 | `poem` | 签诗（竖排；句数 > 6 或单句 > 8 字时改横排） |
-| `meaning` | 「诗意」 |
+| `hexagram` | 「此卦」／「卦象」等（按 `labels.hexagram`） |
+| `meaning` | 「诗意」／「断曰」（按 `labels.meaning`） |
 | `explanation` | 「解曰」 |
 | `intents` | 「圣意」表 |
 | `gist` | 「白话大意」 |
