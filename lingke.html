@@ -62,6 +62,10 @@ nav.tabs button[aria-selected="true"]{background:var(--red);border-color:var(--r
 .rite .verse{margin:0 0 12px;padding:10px 12px;border-left:2px solid var(--red);background:#fbf4e7;font-size:12.5px;line-height:1.9;color:var(--ink-2)}
 
 /* ---------- 铜盘与五钱 ---------- */
+header .sub p span.w,header p span.w{white-space:nowrap}
+header p span.sep{opacity:.45;margin:0 .5em}
+header p span.w{display:inline-block}
+@media (max-width:520px){header p span.sep{display:none}header p span.w{display:block}}
 .tray{
   position:relative;margin:6px 0 0;padding:30px 12px 26px;border-radius:16px;
   background:
@@ -223,7 +227,7 @@ footer a{color:var(--red);text-decoration:none;border-bottom:1px dotted var(--re
     <div class="seal">靈課</div>
     <div class="titles">
       <h1>觀音靈課</h1>
-      <p>五錢擲卦 · 三十二感應課　｜　底本：靈巖山寺手錄本</p>
+      <p><span class="w">五錢擲卦 · 三十二感應課</span><span class="sep">｜</span><span class="w">底本：靈巖山寺手錄本</span></p>
     </div>
     <div class="toolbar">
       <label class="switch"><input type="checkbox" id="zhToggle"> 原文</label>
