@@ -40,6 +40,8 @@ SKIN_META = [
     ("kaiyuan",  "開元通寶", "唐武德四年始鑄，隸書四字對讀", "开元通宝", "唐武德四年始铸，隶书四字对读"),
     ("songyuan", "宋元通寶", "宋初倣開元式，隸書，背多有月紋", "宋元通宝", "宋初仿开元式，隶书，背多有月纹"),
     ("yongle",   "永樂通寶", "明永樂六年鑄，楷書，行於海外", "永乐通宝", "明永乐六年铸，楷书，行于海外"),
+    ("taiping",  "太平天國", "清末太平天國鑄大錢，背文「聖寶」雙龍，面上四字，仍以紅簽有無別字幕",
+     "太平天国", "清末太平天国铸大钱，背文「圣宝」双龙，面上四字，仍以红签有无别字幕"),
 ]
 
 # 大五帝錢：秦漢唐宋明五朝各一，自左至右配金木水火土五位
@@ -138,7 +140,7 @@ def main():
             .replace("__COINS__", json.dumps(coins, ensure_ascii=False, separators=(",", ":")))
             .replace("__META__", json.dumps(meta, ensure_ascii=False)))
     assert "__DATA__" not in html and "__META__" not in html and "__COINS__" not in html
-    assert len(coins) == 6, "钱样须六种（五式 + 大五帝钱整组）"
+    assert len(coins) == 7, "钱样须七种（六式 + 大五帝钱整组）"
     # 自检：32 课卦象齐全、无重复
     hexes = [x["hex"] for x in out]
     assert len(hexes) == 32 and len(set(hexes)) == 32, "卦象不齐或有重复"
