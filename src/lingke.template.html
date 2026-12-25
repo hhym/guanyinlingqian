@@ -112,6 +112,8 @@ header p span.w{display:inline-block}
 .slip span{transform:translateY(-1px)}
 
 .skins{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;margin:2px 0 14px}
+/* 八样钱，宽屏时钱样条左右各撑出容器，凑一行 */
+@media (min-width:860px){.skins{width:calc(100% + 104px);margin-left:-52px}}
 .skins .lab{font-size:11px;letter-spacing:1px;color:var(--gold);margin-right:1px}
 .skins button{
   display:flex;align-items:center;gap:4px;padding:2px 8px 2px 3px;border-radius:999px;cursor:pointer;
